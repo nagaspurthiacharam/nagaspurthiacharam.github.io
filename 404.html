@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · sheet not found · N.S. Acharam</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#1f262e; --grid:#29313b; --line:#e6edf2; --muted:#8b97a4; --label:#ff9a1f; --dim:#ff4fd8; --window:#18d4ff; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--line); font: 400 14px/1.6 "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      linear-gradient(rgba(41,49,59,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(41,49,59,.45) 1px, transparent 1px);
+    background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+    display: grid; place-items: center; }
+  .sheet { position: relative; border: 1px solid var(--line); padding: 44px 48px 36px; max-width: 560px; margin: 24px; background: rgba(31,38,46,.88); }
+  .sheet::before, .sheet::after { content: ""; position: absolute; width: 18px; height: 18px; border: 0 solid var(--label); }
+  .sheet::before { top: -10px; left: -10px; border-top-width: 1px; border-left-width: 1px; }
+  .sheet::after { bottom: -10px; right: -10px; border-bottom-width: 1px; border-right-width: 1px; }
+  h1 { font-family: inherit; font-weight: 500; font-size: clamp(18px, 4vw, 26px); line-height: 1.3; color: var(--label); letter-spacing: .06em; margin: 0 0 14px; }
+  p { color: #c9d3dc; margin: 0 0 10px; }
+  .dim { color: var(--dim); font-size: 11px; letter-spacing: .1em; display: flex; align-items: center; gap: 8px; margin: 18px 0; }
+  .dim::before, .dim::after { content: ""; flex: 1; border-top: 1px solid var(--dim); }
+  .cmd { border: 1px solid #3a4652; padding: 7px 10px; font-size: 12px; margin-top: 22px; }
+  .cmd .pr { color: var(--muted); }
+  .caret { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  a { color: var(--window); text-decoration: none; border-bottom: 1px dashed var(--window); }
+  a:hover { color: var(--line); border-bottom-color: var(--line); }
+  .tb { position: fixed; right: 22px; bottom: 22px; border: 1px solid var(--line); font-size: 11px; padding: 6px 10px; color: var(--muted); background: rgba(31,38,46,.88); }
+  .tb b { color: var(--line); font-weight: 500; }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <h1>ERROR 404: sheet not found</h1>
+    <p>The drawing you asked for is not in this set. It may have been renamed, or the link has a typo.</p>
+    <div class="dim">0.00 m</div>
+    <p><a href="/">REGEN &gt;&gt; return to sheet A-101 (home)</a></p>
+    <div class="cmd"><span class="pr">Command:</span> OPEN&nbsp;&nbsp;sheet&nbsp;&nbsp;&gt;&gt; not found<span class="caret">_</span></div>
+  </main>
+  <div class="tb"><b>SHEET</b> X-404 &nbsp; <b>DRAWN BY</b> N.S. ACHARAM</div>
+</body>
+</html>
