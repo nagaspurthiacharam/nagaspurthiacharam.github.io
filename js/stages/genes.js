@@ -49,11 +49,13 @@ function pie(vals, size = 120) {
   return `<div class="pie"><svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${d}</svg><div>${top.map(([v, i]) => `<p><i style="background:${LOCC[i]}"></i>${LOCN[i]} <b>${Math.round(v / tot * 100)}%</b></p>`).join('')}</div></div>`;
 }
 
+const boxSz = [];
 function mapSVG(sp) {
   // vertical chromosomes in a grid, like her Figure 3; names sit beside the ticks and are clickable
   const qr = sp === 'qr', genes = Object.entries(GD).filter(([n]) => n.startsWith(qr ? 'Qr' : 'Qs'));
   const L = CL[sp], keys = qr ? Object.keys(L) : Object.keys(L).sort((x, y) => L[y] - L[x]);
-  const cols = qr ? 6 : 8, W = 660, cw = W / cols, H = qr ? 150 : 62, rowH = H + (qr ? 48 : 40), max = Math.max(...Object.values(L));
+  const narrow = innerWidth < 600;   // phones: fewer columns and a narrower map, so names stay large enough to tap
+  const cols = narrow ? (qr ? 3 : 4) : (qr ? 6 : 8), W = narrow ? 360 : 660, cw = W / cols, H = qr ? 150 : 62, rowH = H + (qr ? 48 : 40), max = Math.max(...Object.values(L));
   const fs = qr ? 8.5 : 7, gap = fs + 1.5;
   let g = '';
   keys.forEach((k, i) => {
@@ -69,7 +71,7 @@ function mapSVG(sp) {
         const cl = CAND.includes(n) ? 'cand' : v.cls.includes('II') ? 'c2' : 'c1';
         const x1 = sd ? cx + 4 : cx - 4, x2 = sd ? cx + 12 : cx - 12;
         g += `<g class="gt" data-g="${n}"><line x1="${cx - 4}" x2="${cx + 4}" y1="${ty}" y2="${ty}" class="${cl}"/><polyline points="${x1},${ty} ${x2},${ly}" class="ld ${cl}"/>` +
-             `<text x="${sd ? x2 + 1.5 : x2 - 1.5}" y="${ly + fs * 0.35}" text-anchor="${sd ? 'start' : 'end'}" class="gn ${cl}" style="font-size:${fs}px">${n}</text></g>`;
+             `<rect x="${sd ? x2 : x2 - 42}" y="${ly - gap / 2}" width="42" height="${gap}" fill="transparent" stroke="none"/><text x="${sd ? x2 + 1.5 : x2 - 1.5}" y="${ly + fs * 0.35}" text-anchor="${sd ? 'start' : 'end'}" class="gn ${cl}" style="font-size:${fs}px">${n}</text></g>`;
       });
     });
   });
@@ -101,8 +103,7 @@ function cardHTML() {
   <div class="mapbox">${mapSVG('qr')}</div>
   <p class="lg"><span class="k c1"></span>Class I <span class="k c2"></span>Class II <span class="k cand"></span>rooting candidate</p>
   <div class="gdbox"></div>
-  <details><summary>Similarity to other plants</summary>${REL.map(([n, p]) => `<div class="rel"><span>${n}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`).join('')}<p class="sm">Median similarity of cork oak LBD proteins to their closest match.</p></details>
-  <p class="sm">From my manuscript in preparation.</p>`;
+  <div class="sim"><h4>Similarity to other plants</h4>${REL.map(([n, p]) => `<div class="rel"><span>${n}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`).join('')}<p class="sm">Median similarity of cork oak LBD proteins to their closest match.</p></div>`;
 }
 function wireCard() {
   const box = card.querySelector('.mapbox'), gd = card.querySelector('.gdbox');
@@ -152,7 +153,7 @@ function buildOverlay() {
   more = document.createElement('button'); more.className = 'gmore'; more.innerHTML = '<span>+</span> More about these genes';
   card = document.createElement('div'); card.className = 'gcard'; card.innerHTML = cardHTML(); wireCard();
   ov.append(more, card);
-  const open = v => { card.classList.toggle('open', v); };
+  const open = v => { card.classList.toggle('open', v); document.body.classList.toggle('gopen', v); };
   more.onclick = () => open(true);
   card.querySelector('.gx').onclick = () => open(false);
   addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
@@ -217,7 +218,7 @@ function buildOverlay() {
   #genes-ov .pie{display:flex;gap:10px;align-items:center}#genes-ov .pie p{margin:0 0 3px;font-size:12px}#genes-ov .pie i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
   #genes-ov .seq{font:12px/1.45 "IBM Plex Mono",monospace;background:#f6f1e7;border-radius:8px;padding:8px 10px;max-height:120px;overflow:auto;margin:4px 0 0;white-space:pre}
   #genes-ov .cp{border:1px solid #cdbfa6;background:#fff;border-radius:6px;font-size:11px;padding:1px 8px;cursor:pointer;margin-left:6px}
-  #genes-ov details{margin-top:12px;border-top:1px solid #eadfcb;padding-top:8px}#genes-ov summary{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;color:#2f6f4f}
+  #genes-ov .sim{margin-top:12px;border-top:1px solid #eadfcb;padding-top:8px}#genes-ov .sim h4{margin:0 0 6px;font:600 14px Inter,system-ui,sans-serif;color:#2f6f4f}
   #genes-ov .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media (max-width:760px){#genes-ov .gg{grid-template-columns:1fr}#genes-ov .two{grid-template-columns:1fr}}
   #genes-ov .ne{color:#9a8f84;font-style:italic}
@@ -237,7 +238,7 @@ function buildOverlay() {
   @media (max-width:760px){#genes-ov .gbox{max-width:170px;padding:5px 8px;font-size:10.5px;border-radius:10px}#genes-ov .gbox b{font-size:10.5px}#genes-ov .gkey{display:none}}`;
   document.head.appendChild(st);
   // hide when another sheet is being rendered
-  const tick = () => { if (performance.now() - lastActive > 800) { ov.style.opacity = '0'; ov.style.visibility = 'hidden'; card.classList.remove('open'); } if (watch) requestAnimationFrame(tick); };
+  const tick = () => { if (performance.now() - lastActive > 800) { ov.style.opacity = '0'; ov.style.visibility = 'hidden'; card.classList.remove('open'); document.body.classList.remove('gopen'); } if (watch) requestAnimationFrame(tick); };
   watch = !location.search.includes('still'); if (watch) requestAnimationFrame(tick);
 }
 
@@ -289,7 +290,7 @@ export default {
     const v = new THREE.Vector3();
     // "more" button sits on the red oak's leaves
     { const T = trees[0]; v.set(RED.x + T.crownCentre.x, T.crownCentre.y, RED.z + T.crownCentre.z + 3).project(cam);
-      more.style.left = ((v.x + 1) / 2 * ctx.width) + 'px'; more.style.top = ((1 - v.y) / 2 * ctx.height) + 'px';
+      const bw = more.offsetWidth || 200; more.style.left = Math.min(ctx.width - bw / 2 - 8, Math.max(bw / 2 + 8, (v.x + 1) / 2 * ctx.width)) + 'px'; more.style.top = ((1 - v.y) / 2 * ctx.height) + 'px';
       more.style.opacity = String(seg(t, 0.3, 0.4)); more.style.pointerEvents = t > 0.3 ? 'auto' : 'none'; }
     // boxes and leaders
     const w = ctx.width, h = ctx.height;
@@ -306,8 +307,8 @@ export default {
       const ax = (v.x + 1) / 2 * w, ay = (1 - v.y) / 2 * h;
       const [bx, by] = boxPlace(i, w, h, ctx.mobile);
       boxes[i].style.left = bx + 'px'; boxes[i].style.top = by + 'px';
-      const r = boxes[i].getBoundingClientRect();
-      const ex = ax < bx ? bx : bx + r.width, ey = by + r.height / 2;
+      if (!boxSz[i] || boxSz.w !== w) { boxSz[i] = [boxes[i].offsetWidth, boxes[i].offsetHeight]; if (i === BOXES.length - 1) boxSz.w = w; }   // measure once per width
+      const ex = ax < bx ? bx : bx + boxSz[i][0], ey = by + boxSz[i][1] / 2;
       const path = svg.children[i * 2], dot = svg.children[i * 2 + 1];
       path.setAttribute('d', on ? `M${ex},${ey} L${ax},${ay}` : '');
       dot.setAttribute('cx', on ? ax : -9); dot.setAttribute('cy', on ? ay : -9);

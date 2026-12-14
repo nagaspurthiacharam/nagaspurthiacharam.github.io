@@ -15,6 +15,11 @@ export const content = {
     <p>I designed and ran a trial on 120 Japanese maples of two cultivars, 'Seiryu' and 'Tsukasa Silhouette'. I measured changes in structural complexity with TLS, along with physical growth, stress physiology and soil properties.</p>
     <p>I then designed a follow-up salinity stress experiment.</p>
     <p><b>Sigma Xi Grant in Aid of Research awardee, 2026.</b></p>
+    <details class="meta"><summary>+ Biochar meta-analysis</summary>
+      <p>To see the bigger picture, I am running a PRISMA-guided systematic review and meta-analysis of how biochar affects the growth of trees and shrubs.</p>
+      ${stats([['271', 'studies'], ['4,730', 'comparisons']])}
+      <p>I test whether biochar changes height, stem diameter and biomass. I then compare its effects across biochar types, stress conditions, co-amendments and species.</p>
+      <p>I extract and digitise the data and fit multilevel meta-analysis models in R (metafor, orchaRd).</p></details>
     ${fig('nursery_rows.jpg', 'The trial saplings')}`),
 
   tls: panel('TLS scans', `TLS scans <em>of saplings.</em>`, `
@@ -41,18 +46,31 @@ const photos = [
   ['isa_publicity.jpg', 'Publicity Officer, Indian Student Association'],
 ];
 
+const PUBS = [
+  { img: 'pub_newforests.jpg', url: 'https://doi.org/10.1007/s11056-026-10247-5', tag: 'Peer-reviewed review · open access',
+    cite: `Acharam, N.S., Arseniou, G., Chen, H. 2027. Climate adaptation in northern red oak (${sci('Quercus rubra')} L.) from provenance trials to genomics. ${sci('New Forests')} 58(1): 14.` },
+  { img: 'pub_grafting.jpg', url: 'https://www.aces.edu/go/FOR2210', tag: 'Extension publication',
+    cite: `Acharam, N.S., Crowley, R., Arseniou, G., Chen, H. 2026. How to graft Japanese maple trees: a step-by-step guide. Alabama Cooperative Extension System, FOR-2210.` },
+];
+
 export function renderDoc(el) {
   el.innerHTML = `<div class="wrap">
-    <div class="kicker" style="font:500 12px var(--mono);color:var(--label);letter-spacing:.1em;text-transform:uppercase">Field notes</div>
-    <h1>Out in <em>the field.</em></h1>
-    <div class="photos big">
-      ${photos.map(([f, c]) => `<figure><img src="assets/img/${f}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}
-    </div>
-    <div class="latest">
-      <span>Publications</span>
-      <p>Acharam, N.S., Arseniou, G., Chen, H. 2027. Climate adaptation in northern red oak (${sci('Quercus rubra')} L.) from provenance trials to genomics. ${sci('New Forests')} 58(1): 14. <a href="https://doi.org/10.1007/s11056-026-10247-5" target="_blank" rel="noopener">Read it (open access)</a></p>
-      <p>Acharam, N.S., Crowley, R., Arseniou, G., Chen, H. 2026. How to graft Japanese maple trees: a step-by-step guide. Alabama Cooperative Extension System, FOR-2210. <a href="https://www.aces.edu/go/FOR2210" target="_blank" rel="noopener">Read the guide</a></p>
-    </div>
-    <p class="contact"><a href="mailto:naa0031@auburn.edu">naa0031@auburn.edu</a><a href="https://www.linkedin.com/in/naga-spurthi-acharam/" target="_blank" rel="noopener">LinkedIn</a><a href="https://orcid.org/0009-0002-4023-3098" target="_blank" rel="noopener">ORCID</a><a href="https://github.com/nagaspurthiacharam" target="_blank" rel="noopener">GitHub</a></p>
+    <section id="pubs">
+      <div class="dk">Publications</div>
+      <h1>Published <em>work.</em></h1>
+      <div class="pubgrid">${PUBS.map(p => `<a class="pubcard" href="${p.url}" target="_blank" rel="noopener">
+        <img src="assets/img/${p.img}" alt="First page" loading="lazy"><div><span>${p.tag}</span><p>${p.cite}</p><b>Read it →</b></div></a>`).join('')}</div>
+    </section>
+    <section id="notes">
+      <div class="dk">Field notes</div>
+      <h1>Out in <em>the field.</em></h1>
+      <div class="photos big">
+        ${photos.map(([f, c]) => `<figure><img src="assets/img/${f}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}
+      </div>
+    </section>
+    <section id="contact">
+      <div class="dk">Contact</div>
+      <p class="contact"><a href="mailto:naa0031@auburn.edu">naa0031@auburn.edu</a><a href="https://www.linkedin.com/in/naga-spurthi-acharam/" target="_blank" rel="noopener">LinkedIn</a><a href="https://orcid.org/0009-0002-4023-3098" target="_blank" rel="noopener">ORCID</a><a href="https://github.com/nagaspurthiacharam" target="_blank" rel="noopener">GitHub</a></p>
+    </section>
   </div>`;
 }

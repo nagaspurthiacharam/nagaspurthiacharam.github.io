@@ -8,6 +8,10 @@
 <meta name="description" content="MS Forestry researcher at Auburn University. Terrestrial laser scanning, biochar trials on Japanese maple, and the LBD gene family in oaks.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="js/vendor/three.module.js">
+<link rel="modulepreload" href="js/core.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/stages/city.js">
 <script type="importmap">
 { "imports": { "three": "./js/vendor/three.module.js", "three/addons/": "./js/vendor/addons/" } }
 </script>
@@ -18,7 +22,7 @@
 
 <header id="top">
   <a class="brand" href="#" aria-label="Back to start">N.S. Acharam</a>
-  <nav><a href="assets/CV_Naga_Spurthi_Acharam.pdf" class="cv" target="_blank" rel="noopener">CV</a></nav>
+  <nav><a href="#" data-go="about" class="about">About</a><a href="#" data-go="research">Research</a><a href="#pubs">Publications</a><a href="#contact">Contact</a><a href="assets/CV_Naga_Spurthi_Acharam.pdf" class="cv" target="_blank" rel="noopener">CV</a></nav>
 </header>
 
 <section id="hero">
@@ -42,7 +46,7 @@
 <div id="scroller"></div>
 
 <main id="doc"></main>
-  
+
 <script type="module" src="js/main.js"></script>
 <script data-goatcounter="https://spurthi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

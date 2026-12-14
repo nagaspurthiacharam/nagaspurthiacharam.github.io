@@ -19,7 +19,7 @@ export async function start({ stages, content }) {
     return;
   }
   const mobile = matchMedia('(max-width: 760px)').matches;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -33,6 +33,7 @@ export async function start({ stages, content }) {
 
   // ---------- lazy build ----------
   const built = new Map();
+  let nbQ = false;
   async function ensure(i) {
     if (i < 0 || i >= N) return null;
     const st = stages[i];
@@ -98,13 +99,30 @@ export async function start({ stages, content }) {
     playTo(dir > 0 ? (p < stops[k] - 0.01 ? k : k + 1) : (p > stops[k] + 0.01 ? k : k - 1));
     return true;
   }
-  if (sw) sw.onclick = e => { e.preventDefault(); playTo(1); };
+  // "Research" = a guided tour: play each sheet at normal pace, pause to read, stop at the genes sheet.
+  let tourQ = [], tourTimer = 0;
+  const READ_MS = 4500;
+  const stopTour = () => { tourQ = []; anim = null; clearTimeout(tourTimer); };   // any user input hands control back
+  const cancelAll = stopTour;
+  document.querySelectorAll('#top nav a:not([data-go=research]), #top .brand').forEach(a => a.addEventListener('click', cancelAll, true));
+  function tourNext() { if (tourQ.length) playTo(tourQ.shift()); }
+  document.querySelectorAll('[data-go=research]').forEach(a => a.onclick = e => {
+    e.preventDefault(); stopTour();
+    if (!inTour()) { scrollTo(0, 0); target = current = 0; tourQ = [1, 2, 3].filter(k => k < stops.length); return tourNext(); }
+    const now = stopIndex(), p = scrollY / Math.max(1, tourEnd());
+    const from = inTour() && p >= stops[now] - 0.01 ? now + 1 : (inTour() ? now : 1);
+    for (let k = Math.max(1, from); k < stops.length; k++) tourQ.push(k);
+    tourNext();
+  });
+  if (sw) sw.onclick = e => { e.preventDefault(); stopTour(); playTo(1); };
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stopTour, { passive: true, capture: true }));
+  document.querySelectorAll('[data-go=about]').forEach(a => a.onclick = e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
   function runAnim() {
     if (!anim) return false;
     const x = Math.min(1, (performance.now() - anim.t0) / anim.dur);
     const p = anim.from + (anim.to - anim.from) * easeIO(x);
     scrollTo(0, p * tourEnd()); target = current = p;
-    if (x >= 1) anim = null;
+    if (x >= 1) { anim = null; if (tourQ.length) tourTimer = setTimeout(tourNext, READ_MS); }
     return true;
   }
 
@@ -135,8 +153,8 @@ export async function start({ stages, content }) {
       if (i === N - 1 && current >= 0.999) t = 1;
     }
     const st = stages[i];
-    ensure(i - 1); ensure(i + 1);
     await ensure(i);
+    if (!nbQ) { nbQ = true; (window.requestIdleCallback || setTimeout)(() => { nbQ = false; ensure(i - 1); ensure(i + 1); }); }   // neighbours after the first frame
     showPanel(i);
 
     // hero (first sheet only): fades out as the tour starts
@@ -180,7 +198,7 @@ export async function start({ stages, content }) {
     const dt = Math.min(0.05, clock.getDelta());
     if (!runAnim()) current += (target - current) * Math.min(1, dt * 6);
     if (Math.abs(target - current) < 1e-5) current = target;
-    await frame(dt);
+    if (anim || scrollY < tourEnd() + innerHeight) await frame(dt);   // skip drawing while the page below covers the canvas
     busy = false;
   });
   document.body.classList.add('ready');
